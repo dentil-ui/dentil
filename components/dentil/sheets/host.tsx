@@ -7,19 +7,19 @@ import { sheetRegistry } from './registry';
 import { SheetLoading, SheetShell } from './shell';
 
 export function SheetHost({ stack, onMinimize }: { stack: SheetDescriptor[]; onMinimize: (id: string) => void }) {
-  // Minimized sheets unmount; closing sheets still render (for the exit animation) but don't count towards depth.
-  const visible = stack.filter((descriptor) => !descriptor.minimized);
-  const open = visible.filter((descriptor) => descriptor.open);
+  // Closing and minimized sheets still render, shut, so they play the exit animation before their content unmounts.
+  // Neither counts towards depth.
+  const shown = stack.filter((descriptor) => descriptor.open && !descriptor.minimized);
 
-  return visible.map((descriptor) => {
+  return stack.map((descriptor) => {
     const Content = sheetRegistry[descriptor.key];
-    const index = open.indexOf(descriptor);
-    const depth = index === -1 ? 0 : open.length - 1 - index;
+    const index = shown.indexOf(descriptor);
+    const depth = index === -1 ? 0 : shown.length - 1 - index;
 
     return (
       <SheetShell
         key={descriptor.id}
-        descriptor={descriptor}
+        descriptor={descriptor.minimized ? { ...descriptor, open: false } : descriptor}
         depth={depth}
         onMinimize={() => onMinimize(descriptor.id)}>
         <Suspense fallback={<SheetLoading />}>

@@ -15,7 +15,7 @@ export function SiteHeader() {
 
   return (
     <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-5">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 px-5 md:px-8">
         <Link href="/" className="flex items-center gap-2 font-mono text-sm font-semibold">
           <span aria-hidden className="bg-foreground text-background flex size-4 rounded-[4px]">
             <svg viewBox="0 0 16 16" className="size-4">

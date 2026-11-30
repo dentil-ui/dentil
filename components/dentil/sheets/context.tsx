@@ -150,7 +150,8 @@ function createSheetActions(setStack: SetStack) {
   };
 
   const restoreSheet = (id: string) => {
-    // A minimized sheet is unmounted, so restoring remounts it on top: move it to the top of the stack to match.
+    // A minimized sheet's content unmounts once it has slid out, so restoring remounts it on top: move it to the top
+    // of the stack to match.
     setStack((prev) => {
       const descriptor = prev.find((d) => d.id === id);
       if (!descriptor?.minimized) return prev;

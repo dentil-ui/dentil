@@ -26,7 +26,7 @@ const sections = [
 const USAGE = `
 import { JsonViewer } from '@/components/dentil/json-viewer/json-viewer';
 
-<JsonViewer data={event} timezone="Europe/London" />
+<JsonViewer data={event} timezone="Europe/London" copy />
 `;
 
 const LINKS = `
@@ -120,6 +120,23 @@ const viewerRows: PropRow[] = [
     description: 'BCP 47 language tag for the hover card dates. Omit it to use the runtime locale.',
   },
   {
+    name: 'copy',
+    type: 'boolean',
+    default: 'false',
+    description: (
+      <>
+        Shows a button in the top-right corner that copies <code>data</code> as JSON indented by two spaces. It drops{' '}
+        <code>undefined</code> and functions and writes a <code>Date</code> as its ISO string, like the tree. Collapsed
+        nodes are copied in full.
+      </>
+    ),
+  },
+  {
+    name: 'onCopy',
+    type: '(text: string) => void',
+    description: 'Called with the copied text once it reaches the clipboard, e.g. to show a toast.',
+  },
+  {
     name: 'className',
     type: 'string',
     description: (
@@ -152,8 +169,8 @@ export default function JsonViewerPage() {
       lead={
         <>
           <C>JsonViewer</C> renders a value as a collapsible JSON tree in your theme&apos;s tokens. <C>getHref</C> turns
-          object IDs into links, and timestamps show their date on hover. Hover <C>created</C>, or click the customer
-          ID.
+          object IDs into links, and timestamps show their date on hover. <C>copy</C> adds a button that copies the
+          whole value. Hover <C>created</C>, or click the customer ID.
         </>
       }
       demo={
@@ -173,7 +190,8 @@ export default function JsonViewerPage() {
         <CodeBlock code={USAGE} />
         <P>
           Click an object or array to collapse it to a count of its keys or items. Keys are muted so the values read
-          first. Quotes, colons and commas are real text, so selecting an expanded tree copies valid JSON.
+          first. Quotes, colons and commas are real text, so selecting an expanded tree copies valid JSON. <C>copy</C>{' '}
+          adds a button that copies all of it, collapsed nodes included.
         </P>
       </Section>
 

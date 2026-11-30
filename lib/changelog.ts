@@ -11,6 +11,24 @@ export interface ChangelogEntry {
 /** Newest first. Rendered at /docs/changelog and linked from /llms.txt. */
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-11-30',
+    title: 'Sheet minimize animation',
+    items: ['@dentil/sheets'],
+    changes: [
+      '`@dentil/sheets`: minimizing a sheet slides it out like a close does, instead of removing it in one frame, and its tab rises into the dock.',
+      "`@dentil/sheets`: the dock no longer jumps sideways when a sheet finishes closing and the page's scrollbar comes back. While scrolling is locked it is offset by the hidden scrollbar's width, read from Radix's `--removed-body-scroll-bar-size`.",
+      '`@dentil/sheets`: each minimized sheet in the dock shows a panel-open icon before its title, in place of a minus sign that read as a stray line, so it says that clicking reopens the sheet.',
+    ],
+  },
+  {
+    date: '2026-11-25',
+    title: 'JSON viewer copy button',
+    items: ['@dentil/json-viewer'],
+    changes: [
+      '`@dentil/json-viewer`: `copy` shows a button in the top-right corner that copies `data` as indented JSON, and `onCopy` is called with the copied text.',
+    ],
+  },
+  {
     date: '2026-11-24',
     title: 'Currency input hydration',
     items: ['@dentil/currency-input'],

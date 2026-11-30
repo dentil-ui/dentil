@@ -50,6 +50,13 @@ function getHref(value: string) {
 
 export function JsonViewerOverviewDemo() {
   return (
-    <JsonViewer data={event} getHref={getHref} linkComponent={NextLink} timezone="Europe/London" className="w-full" />
+    <JsonViewer
+      data={event}
+      getHref={getHref}
+      linkComponent={NextLink}
+      timezone="Europe/London"
+      copy
+      className="w-full"
+    />
   );
 }

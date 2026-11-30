@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, Copy } from 'lucide-react';
 import { useEffect, useRef, useState, type ComponentProps, type ElementType, type ReactNode } from 'react';
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
@@ -32,6 +32,10 @@ export type JsonViewerProps = Omit<ComponentProps<'div'>, 'children'> & {
   timezone?: string;
   /** BCP 47 language tag for the hover card. Omit it to use the runtime locale. */
   locale?: string;
+  /** Show a button in the top-right corner that copies `data` as indented JSON. */
+  copy?: boolean;
+  /** Called with the copied text after it reaches the clipboard. */
+  onCopy?: (text: string) => void;
 };
 
 type NodeOptions = {
@@ -51,6 +55,8 @@ export function JsonViewer({
   timestamps = true,
   timezone,
   locale,
+  copy = false,
+  onCopy,
   className,
   ...props
 }: JsonViewerProps) {
@@ -66,10 +72,57 @@ export function JsonViewer({
   return (
     <div
       data-slot="json-viewer"
-      className={cn('text-foreground font-mono text-xs leading-5 wrap-anywhere', className)}
+      className={cn(
+        'text-foreground font-mono text-xs leading-5 wrap-anywhere',
+        // A lone value fills the first row, so keep it clear of the button. A tree's first row is just a brace.
+        copy && 'relative',
+        copy && !entriesOf(data) && 'pr-6',
+        className
+      )}
       {...props}>
       <JsonNode value={data} depth={0} last options={options} />
+      {copy ? <CopyButton data={data} onCopy={onCopy} /> : null}
     </div>
+  );
+}
+
+function CopyButton({ data, onCopy }: { data: unknown; onCopy?: (text: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timeout.current), []);
+
+  return (
+    <button
+      type="button"
+      data-slot="json-viewer-copy-button"
+      aria-label={copied ? 'Copied' : 'Copy JSON'}
+      className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring/50 absolute top-0 right-0 inline-flex size-5 items-center justify-center rounded-sm transition-colors outline-none focus-visible:ring-[3px]"
+      onClick={() => {
+        // Same rules as the tree: `undefined` and functions drop out, and a `Date` becomes its ISO string.
+        const text = JSON.stringify(data, null, 2) ?? 'null';
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          onCopy?.(text);
+          clearTimeout(timeout.current);
+          timeout.current = setTimeout(() => setCopied(false), 1500);
+        });
+      }}>
+      <Check
+        aria-hidden
+        className={cn(
+          'absolute size-3.5 transition-[opacity,scale] duration-150 motion-reduce:transition-none',
+          copied ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+        )}
+      />
+      <Copy
+        aria-hidden
+        className={cn(
+          'absolute size-3.5 transition-[opacity,scale] duration-150 motion-reduce:transition-none',
+          copied ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
+        )}
+      />
+    </button>
   );
 }
 

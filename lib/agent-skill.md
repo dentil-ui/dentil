@@ -501,10 +501,11 @@ import { JsonViewer } from '@/components/dentil/json-viewer/json-viewer';
   getHref={(value) => (value.startsWith('cus_') ? `/customers/${value}` : undefined)}
   linkComponent={NextLink}
   timezone="Europe/London"
+  copy
 />;
 ```
 
-`data` is any JSON-serializable value. `defaultExpandDepth` sets how many levels start expanded (`1` shows only the top-level keys). `getHref(value, key)` is called for every string value; return a URL to link it. Unix timestamps and ISO date-times are underlined and show the date in `timezone` and UTC on hover. Pass `timestamps={false}` to turn that off, or a function `(value, key) => boolean` (wrapping `isTimestamp` from `@/components/dentil/json-viewer/timestamps`) to change which values count. See {{SITE_URL}}/docs/json-viewer#api.
+`data` is any JSON-serializable value. `defaultExpandDepth` sets how many levels start expanded (`1` shows only the top-level keys). `getHref(value, key)` is called for every string value; return a URL to link it. Unix timestamps and ISO date-times are underlined and show the date in `timezone` and UTC on hover. Pass `timestamps={false}` to turn that off, or a function `(value, key) => boolean` (wrapping `isTimestamp` from `@/components/dentil/json-viewer/timestamps`) to change which values count. `copy` adds a top-right button that copies `data` as JSON indented by two spaces, and `onCopy(text)` fires after it reaches the clipboard. See {{SITE_URL}}/docs/json-viewer#api.
 
 ### Form inputs
 

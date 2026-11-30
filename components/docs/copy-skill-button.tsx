@@ -1,9 +1,10 @@
 'use client';
 
-import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+
+import { CopyIcon } from './copy-button';
 
 export function CopySkillButton({ skill }: { skill: string }) {
   const [copied, setCopied] = useState(false);
@@ -17,8 +18,14 @@ export function CopySkillButton({ skill }: { skill: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}>
-      {copied ? <Check /> : <Copy />}
-      <span aria-live="polite">{copied ? 'Copied' : 'Copy skill'}</span>
+      <CopyIcon copied={copied} />
+      {/* The hidden copy of the longer label holds the width, so the button doesn't shrink to "Copied". */}
+      <span className="grid text-center *:[grid-area:1/1]">
+        <span aria-hidden className="invisible">
+          Copy skill
+        </span>
+        <span aria-live="polite">{copied ? 'Copied' : 'Copy skill'}</span>
+      </span>
     </Button>
   );
 }
