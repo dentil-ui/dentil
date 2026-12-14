@@ -4,9 +4,10 @@ import { CheckIcon, ChevronDownIcon, Loader2 } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
+
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../compat/command';
 
 export interface AsyncSelectEmptyState {
   /** The current search field text. */
@@ -16,7 +17,7 @@ export interface AsyncSelectEmptyState {
 }
 
 export interface AsyncSelectProps<T> extends Omit<
-  React.ComponentProps<'button'>,
+  React.ComponentProps<typeof Button>,
   'value' | 'onChange' | 'children' | 'type'
 > {
   /**
@@ -275,16 +276,17 @@ export function AsyncSelect<T>({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="min-w-48 p-0" style={{ width }} align="start">
-        <Command shouldFilter={false}>
+        <Command
+          filter={false}
+          search={query}
+          onSearchChange={(next) => {
+            if (next === query) return;
+            scheduleSearch(next);
+          }}>
           <div className="relative">
             <CommandInput
               placeholder={searchPlaceholder}
-              value={query}
               className={loading && visible.length > 0 ? 'pr-8' : undefined}
-              onValueChange={(next) => {
-                if (next === query) return;
-                scheduleSearch(next);
-              }}
             />
             {loading && visible.length > 0 ? (
               <Loader2

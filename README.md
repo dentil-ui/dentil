@@ -29,6 +29,8 @@ A [shadcn](https://ui.shadcn.com/docs/registry) registry of production dashboard
 | `@dentil/switch-label`         | `SwitchLabel`, a labeled switch with an optional description aligned to the control or the label text                                                                                                                                                                                      |
 | `@dentil/color-picker`         | `ColorPicker`, a hex color input that reads and writes a 6-digit hex, with a swatch that opens a saturation and hue picker                                                                                                                                                                 |
 | `@dentil/link`                 | `Link`, a text link with a chevron that turns into an arrow on hover, an external variant that opens a new tab, and a `linkComponent` prop for your router                                                                                                                                 |
+| `@dentil/compat-command`       | The command menu that `select-search`, `async-select` and the filter bar use. They install it for you. It wraps cmdk in Radix and Base UI projects and UI SDK's command menu in UI SDK projects                                                                                            |
+| `@dentil/compat-calendar`      | The calendar that `date-picker` and the filter bar use. They install it for you. It wraps react-day-picker in Radix and Base UI projects and UI SDK's calendar in UI SDK projects                                                                                                          |
 
 ## Using the registry
 
@@ -44,17 +46,19 @@ If your CLI version can't resolve `@dentil`, install by URL:
 npx shadcn@latest add https://dentil.dev/r/data-table.json
 ```
 
-Or add the namespace to your project's `components.json`:
+Or add the namespace to your project's `components.json`. The CLI fills in `{style}` from the project:
 
 ```json
 {
   "registries": {
-    "@dentil": "https://dentil.dev/r/{name}.json"
+    "@dentil": "https://dentil.dev/r/{style}/{name}.json"
   }
 }
 ```
 
-Files are written to `components/dentil/data-table/` (or `src/components/dentil/data-table/`). Requirements: React 19, Tailwind v4 and `@tanstack/react-table` v8. Any shadcn style works, whether it's built on Radix (`new-york`, `radix-*`) or Base UI (`base-*`).
+Files are written to `components/dentil/data-table/` (or `src/components/dentil/data-table/`). Requirements: React 19, Tailwind v4 and `@tanstack/react-table` v8. Any shadcn style works, whether it's built on Radix (`new-york`, `radix-*`), Base UI (`base-*`) or [UI SDK](https://ui-sdk.dev) (`ui-sdk-*`).
+
+UI SDK projects need the `components.json` entry above. Their `command` and `calendar` aren't cmdk and react-day-picker, so dentil serves them a separate build from `/r/ui-sdk/`, and `/r/{style}/{name}.json` picks it for any `ui-sdk-*` style. To install a UI SDK item by URL, use `https://dentil.dev/r/ui-sdk/data-table.json`.
 
 Docs and live demos are at [`/docs`](https://dentil.dev/docs), with a page per item: `/docs/data-table`, `/docs/modals`, `/docs/sheets`, `/docs/date-picker`, `/docs/date`, `/docs/object-timeline`, `/docs/object-header`, `/docs/description-list`, `/docs/invoice-table`, `/docs/badge`, `/docs/charts`, `/docs/dashboard-layout`, `/docs/json-viewer`, `/docs/select-search`, `/docs/async-select`, `/docs/country-select`, `/docs/address-input`, `/docs/phone-input`, `/docs/currency-input`, `/docs/dob-input`, `/docs/switch-label`, `/docs/color-picker` and `/docs/link`. The [changelog](https://dentil.dev/docs/changelog) lists what changed in each item. Agents can read [`/llms.txt`](https://dentil.dev/llms.txt) and [`/skill.md`](https://dentil.dev/skill.md).
 
@@ -66,7 +70,7 @@ npm run dev              # docs site on http://localhost:3000
 npm run registry:build   # regenerate registry.json and public/r/*.json
 npm run typecheck        # app typecheck + strict registry typecheck (tsconfig.registry.json)
 npm run lint
-./scripts/test-install.sh  # install every item into fresh Radix and Base UI apps (Next.js and Vite), then build them
+./scripts/test-install.sh  # install every item into fresh Radix, Base UI and UI SDK apps (Next.js and Vite), then build them
 ```
 
 - **Sources** live in `components/dentil/<item>/`, e.g. `components/dentil/data-table/` or `components/dentil/date-picker/`. The docs site imports them directly, and the registry ships the same files.
@@ -74,13 +78,14 @@ npm run lint
 - **`tsconfig.registry.json`** compiles the registry code with the strictest common consumer settings (`noUnusedLocals`, `verbatimModuleSyntax`, no Node types, as in Vite's template). Code that passes here compiles in fresh Vite and Next apps.
 - **Imports inside registry files**: use `@/components/ui/*` and `@/lib/utils` for shadcn deps (the CLI rewrites them to the consumer's aliases), and relative imports between registry files.
 - **Demos** in `components/demos/` are rendered next to their own source on the docs page.
+- **UI SDK build**: the registry also ships every item to `public/r/ui-sdk/`, for projects whose style starts with `ui-sdk-`. A file with a `*.ui-sdk.tsx` twin beside it, like `components/dentil/compat/command.ui-sdk.tsx`, ships the twin there under the original name. Put base-specific code behind a twin like these rather than in a component, and keep the two files' exports the same. The build also rewrites `asChild` to `render`, as the shadcn CLI does for Base UI but not yet for UI SDK. The repo's `components/ui` is Radix, so the twins are checked by `./scripts/test-install.sh`, not `npm run typecheck`.
 - **Changelog**: consumers own their copy and get no version bumps, so add an entry to `lib/changelog.ts` for any change to a registry file. Start changes that need consumer edits with "Breaking:". Never rename an item or move its URL.
 
 ### Testing an install locally
 
-`./scripts/test-install.sh` builds the registry, serves `public/` on port 4321 and installs every item into four fresh apps scaffolded by `shadcn init` (Next.js and Vite, each with a Radix and a Base UI style), then runs each app's build. It needs Python 3 for the static server. CI runs it on every push and pull request, and weekly, since `shadcn@latest` and its templates change on their own.
+`./scripts/test-install.sh` builds the registry, serves `public/` on port 4321 and installs every item into six fresh apps scaffolded by `shadcn init` (Next.js and Vite, each with a Radix, a Base UI and a UI SDK style), then runs each app's build. It needs Python 3 for the static server. CI runs it on every push and pull request, and weekly, since `shadcn@latest` and its templates change on their own.
 
-To try an install by hand, serve `public/` and point a scratch app's `components.json` at `"@dentil": "http://127.0.0.1:4321/r/{name}.json"`. Use `127.0.0.1` rather than `localhost`, which Node resolves to IPv6.
+To try an install by hand, serve `public/` and point a scratch app's `components.json` at `"@dentil": "http://127.0.0.1:4321/r/{name}.json"`, or `/r/ui-sdk/{name}.json` for a UI SDK app. Use `127.0.0.1` rather than `localhost`, which Node resolves to IPv6.
 
 ## Deploying
 

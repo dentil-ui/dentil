@@ -6,11 +6,15 @@ export const siteConfig = {
   repository: 'https://github.com/dentil-ui/dentil',
 };
 
-export const registryUrl = `${siteConfig.url}/r/{name}.json`;
+/**
+ * The `@dentil` entry for `registries` in components.json. The CLI fills in `{style}` from the project, and UI SDK styles
+ * (`ui-sdk-*`) get the UI SDK build. See proxy.ts.
+ */
+export const registryUrl = `${siteConfig.url}/r/{style}/{name}.json`;
 
 /** The URL that installs a registry item on CLI versions that can't resolve `@dentil` by name. */
 export function registryItemUrl(item: string) {
-  return registryUrl.replace('{name}', item.replace(/^@dentil\//, ''));
+  return `${siteConfig.url}/r/${item.replace(/^@dentil\//, '')}.json`;
 }
 
 /** Sidebar and card groups, in display order. */

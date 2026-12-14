@@ -36,6 +36,9 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".registry",
+    // UI SDK twins of compat files. They import UI SDK's `components/ui`, so they're checked by scripts/test-install.sh.
+    "**/*.ui-sdk.tsx"
   ]
 }

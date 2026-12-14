@@ -31,15 +31,23 @@ export const sheetMaxWidths: Record<SheetSize, number> = {
 
 // Overlays (modals, popovers, menus, selects) portal to the body, so interacting with one stacked on top of a sheet
 // counts as an outside interaction on the sheet. These markers detect that case so the sheet underneath stays open.
+// UI SDK names menus `menu-content`, and names a sheet's own content `dialog-content`, so `isStackedOverlay` skips the
+// sheet itself.
 const STACKED_OVERLAY_SELECTOR = [
   '[data-slot="dialog-content"]',
   '[data-slot="dialog-overlay"]',
   '[data-slot="popover-content"]',
   '[data-slot="dropdown-menu-content"]',
   '[data-slot="context-menu-content"]',
+  '[data-slot="menu-content"]',
   '[data-slot="select-content"]',
   '[data-slot="sheet-dock"]',
 ].join(',');
+
+function isStackedOverlay(target: Element | null) {
+  const overlay = target?.closest(STACKED_OVERLAY_SELECTOR);
+  return !!overlay && !overlay.hasAttribute('data-sheet-id');
+}
 
 interface SheetShellProps {
   descriptor: SheetDescriptor;
@@ -101,14 +109,16 @@ export function SheetShell({ descriptor, depth, onMinimize, children }: SheetShe
   const interactive = open && depth === 0;
   const getDismissal = useDismissal(id, interactive);
 
-  // `open` is controlled, so returning without calling `close` keeps the sheet open.
-  const onOpenChange = (next: boolean, details?: { reason?: string; event?: Event }) => {
-    if (next || !interactive) return;
+  // `open` is controlled, so returning without calling `close` keeps the sheet open. Base UI and UI SDK also pass
+  // `cancel`, which says so. UI SDK warns in development when a close is neither applied nor canceled.
+  const onOpenChange = (next: boolean, details?: { reason?: string; event?: Event; cancel?: () => void }) => {
+    const refuse = () => details?.cancel?.();
+    if (next || !interactive) return refuse();
     const dismissal = getDismissal(details);
-    if (!dismissal) return;
+    if (!dismissal) return refuse();
     const { reason, target } = dismissal;
     if (reason !== 'button') {
-      if (target?.closest(STACKED_OVERLAY_SELECTOR) || !dismissible) return;
+      if (isStackedOverlay(target) || !dismissible) return refuse();
       if (reason === 'backdrop' && minimizable) {
         onMinimize();
         return;

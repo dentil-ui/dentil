@@ -12,11 +12,15 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react';
-import type { DateRange } from 'react-day-picker';
 
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
+
+import { Calendar, type CalendarRange } from '../../../compat/calendar';
 import {
   Command,
   CommandEmpty,
@@ -25,12 +29,7 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Slider } from '@/components/ui/slider';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { cn } from '@/lib/utils';
-
+} from '../../../compat/command';
 import { numberFilterOperators } from '../core/operators';
 import type {
   Column,
@@ -438,11 +437,15 @@ const OptionItem = memo(function OptionItem({ option, onToggle }: OptionItemProp
   }, [onToggle, value, selected]);
 
   return (
-    <CommandItem key={value} onSelect={handleSelect} className="group flex items-center justify-between gap-1.5">
+    <CommandItem
+      value={value}
+      keywords={[label]}
+      onSelect={handleSelect}
+      className="group flex items-center justify-between gap-1.5">
       <div className="flex items-center gap-1.5">
         <Checkbox
           checked={selected}
-          className="dark:border-ring mr-1 opacity-0 group-data-[selected=true]:opacity-100 data-checked:opacity-100 data-[state=checked]:opacity-100"
+          className="dark:border-ring mr-1 opacity-0 group-data-highlighted:opacity-100 group-data-[selected=true]:opacity-100 data-checked:opacity-100 data-[state=checked]:opacity-100"
         />
         {Icon && (isValidElement(Icon) ? Icon : <Icon className="text-primary size-3" />)}
         <span>{label}</span>
@@ -501,16 +504,15 @@ function FilterValueOptionAsyncController<TData>({
   };
 
   return (
-    <Command shouldFilter={false} className="w-[280px]">
-      <CommandInput
-        autoFocus
-        placeholder={t('search', locale)}
-        value={search}
-        onValueChange={(value) => {
-          setSearch(value);
-          debouncedLoad(value);
-        }}
-      />
+    <Command
+      filter={false}
+      search={search}
+      onSearchChange={(value) => {
+        setSearch(value);
+        debouncedLoad(value);
+      }}
+      className="w-[280px]">
+      <CommandInput autoFocus placeholder={t('search', locale)} />
       <CommandList>
         {error ? (
           <div className="text-destructive p-4 text-center text-sm">{error}</div>
@@ -689,40 +691,35 @@ function FilterValueMultiOptionController<TData>({
 }
 
 function FilterValueDateController<TData>({ filter, column, actions }: FilterValueControllerProps<TData, 'date'>) {
-  const [date, setDate] = useState<DateRange | undefined>({
+  const [date, setDate] = useState<CalendarRange>({
     from: filter?.values[0] ?? new Date(),
     to: filter?.values[1] ?? undefined,
   });
 
-  function changeDateRange(value: DateRange | undefined) {
-    const start = value?.from;
-    const end = start && value && value.to && !isEqual(start, value.to) ? value.to : undefined;
+  // A press starts a new range, unless one has a start and no end, which the press ends. The same day twice is one day.
+  function selectDay(day: Date) {
+    let start: Date;
+    let end: Date | undefined;
+    if (!date.from || date.to) start = day;
+    else if (day < date.from) [start, end] = [day, date.from];
+    else [start, end] = [date.from, day];
+    if (end && isEqual(start, end)) end = undefined;
 
     setDate({ from: start, to: end });
-
-    const isRange = start && end;
-    const newValues = isRange ? [start, end] : start ? [start] : [];
-
-    actions.setFilterValue(column, newValues);
+    actions.setFilterValue(column, end ? [start, end] : [start]);
   }
 
   return (
-    <Command>
-      <CommandList className="max-h-fit">
-        <CommandGroup>
-          <div>
-            <Calendar
-              autoFocus
-              mode="range"
-              defaultMonth={date?.from}
-              selected={date}
-              onSelect={changeDateRange}
-              numberOfMonths={1}
-            />
-          </div>
-        </CommandGroup>
-      </CommandList>
-    </Command>
+    <div className="p-1">
+      <Calendar
+        autoFocus
+        mode="range"
+        defaultMonth={date.from}
+        selected={date}
+        onDayClick={selectDay}
+        numberOfMonths={1}
+      />
+    </div>
   );
 }
 

@@ -382,8 +382,8 @@ export default function DataTablePage() {
       <Section id="installation" title="Installation">
         <P>
           Install the pieces you need. If your CLI can&apos;t resolve <C>@dentil</C>, swap each name for its URL, e.g.{' '}
-          <C>{registryItemUrl('@dentil/data-table')}</C>. The table uses stock shadcn/ui components, Radix or Base UI,
-          which the CLI installs if they&apos;re missing.
+          <C>{registryItemUrl('@dentil/data-table')}</C>. The table uses stock shadcn/ui components, Radix, Base UI or
+          UI SDK, which the CLI installs if they&apos;re missing.
         </P>
         <InstallCommand title="Table (required)" items={['@dentil/data-table']} />
         <InstallCommand title="Filter bar (optional)" items={['@dentil/data-table-filter']} />

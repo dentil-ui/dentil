@@ -10,7 +10,7 @@ export function GET() {
 
 > ${siteConfig.description}
 
-dentil is a shadcn/ui registry. The shadcn CLI copies its components into the project, which then owns the code. They compose the project's existing shadcn/ui primitives and theme. Requires React 19 and Tailwind v4. Works with Radix styles (\`new-york\`, \`radix-*\`) and Base UI styles (\`base-*\`).
+dentil is a shadcn/ui registry. The shadcn CLI copies its components into the project, which then owns the code. They compose the project's existing shadcn/ui primitives and theme. Requires React 19 and Tailwind v4. Works with Radix styles (\`new-york\`, \`radix-*\`), Base UI styles (\`base-*\`) and UI SDK styles (\`ui-sdk-*\`). UI SDK projects need the \`registries\` entry below, which serves them a build made for UI SDK.
 
 dentil is in the shadcn registry directory, so the CLI resolves \`@dentil\` names with no config:
 

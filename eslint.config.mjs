@@ -15,5 +15,5 @@ export default defineConfig([
       "react-hooks/refs": "warn",
     },
   },
-  globalIgnores([".next/**", "public/r/**", "next-env.d.ts", "components/ui/**"]),
+  globalIgnores([".next/**", "public/r/**", ".registry/**", "next-env.d.ts", "components/ui/**"]),
 ]);

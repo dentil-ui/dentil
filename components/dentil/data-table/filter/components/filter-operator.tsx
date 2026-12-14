@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../../compat/command';
 import {
   dateFilterOperators,
   filterTypeOperatorDetails,
@@ -174,7 +174,7 @@ function FilterOperatorOptionController<TData>({
     <CommandGroup heading={t('operators', locale)}>
       {relatedFilters.map((r) => {
         return (
-          <CommandItem onSelect={changeOperator} value={r.value} key={r.value}>
+          <CommandItem onSelect={() => changeOperator(r.value)} value={r.value} key={r.value}>
             {t(r.key, locale)}
           </CommandItem>
         );
@@ -203,7 +203,7 @@ function FilterOperatorMultiOptionController<TData>({
     <CommandGroup heading={t('operators', locale)}>
       {relatedFilters.map((r) => {
         return (
-          <CommandItem onSelect={changeOperator} value={r.value} key={r.value}>
+          <CommandItem onSelect={() => changeOperator(r.value)} value={r.value} key={r.value}>
             {t(r.key, locale)}
           </CommandItem>
         );
@@ -232,7 +232,7 @@ function FilterOperatorDateController<TData>({
     <CommandGroup>
       {relatedFilters.map((r) => {
         return (
-          <CommandItem onSelect={changeOperator} value={r.value} key={r.value}>
+          <CommandItem onSelect={() => changeOperator(r.value)} value={r.value} key={r.value}>
             {t(r.key, locale)}
           </CommandItem>
         );
@@ -261,7 +261,7 @@ function FilterOperatorTextController<TData>({
     <CommandGroup heading={t('operators', locale)}>
       {relatedFilters.map((r) => {
         return (
-          <CommandItem onSelect={changeOperator} value={r.value} key={r.value}>
+          <CommandItem onSelect={() => changeOperator(r.value)} value={r.value} key={r.value}>
             {t(r.key, locale)}
           </CommandItem>
         );

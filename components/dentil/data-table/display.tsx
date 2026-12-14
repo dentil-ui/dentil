@@ -22,6 +22,10 @@ function columnLabel<TData>(column: ReturnType<Table<TData>['getAllColumns']>[nu
 }
 
 /** Dropdown for toggling column visibility. Lists every column where `enableHiding` isn't `false`. */
+// Keeps a Radix menu open after a toggle. Base UI and UI SDK checkbox items stay open anyway, and UI SDK's types have
+// no `onSelect` on them, so it's spread rather than passed as a typed prop.
+const keepMenuOpen: object = { onSelect: (event: Event) => event.preventDefault() };
+
 export function DataTableDisplay<TData>({ table, align = 'end' }: DataTableDisplayProps<TData>) {
   const displayFields = table.getAllColumns().filter((column) => column.getCanHide());
   if (displayFields.length === 0) return null;
@@ -40,8 +44,7 @@ export function DataTableDisplay<TData>({ table, align = 'end' }: DataTableDispl
             className="capitalize"
             checked={column.getIsVisible()}
             onCheckedChange={(value) => column.toggleVisibility(!!value)}
-            // Keeps a Radix menu open after a toggle. Base UI checkbox items stay open anyway and ignore this.
-            onSelect={(event) => event.preventDefault()}>
+            {...keepMenuOpen}>
             {columnLabel(column)}
           </DropdownMenuCheckboxItem>
         ))}

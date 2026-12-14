@@ -60,13 +60,15 @@ export function PhoneInput({
   );
 }
 
-function PhoneNumberInput({ className, ...props }: React.ComponentProps<'input'>) {
+function PhoneNumberInput({ className, value, ...props }: Omit<React.ComponentProps<'input'>, 'defaultValue'>) {
   return (
     <Input
       className={cn(
         'h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent',
         className
       )}
+      // UI SDK's Input only takes a string, and react-phone-number-input always passes one.
+      value={value === undefined ? undefined : String(value)}
       {...props}
     />
   );

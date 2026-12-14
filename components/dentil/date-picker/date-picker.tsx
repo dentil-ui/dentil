@@ -14,11 +14,11 @@ import { CalendarIcon, XIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
+import { Calendar } from '../compat/calendar';
 import {
   defaultSingleDateShortcuts,
   getCycleDate,
@@ -306,7 +306,6 @@ export function DatePicker<T extends DatePickerMode, F extends DatePickerReturnF
     label = placeholder ?? 'Select a date range';
   }
 
-  const disabledDays = disabled ? true : [...(min ? [{ before: min }] : []), ...(max ? [{ after: max }] : [])];
   const month = toDate(defaultMonth) ?? (mode === 'single' ? single : (draftRange?.from ?? range.from)) ?? min;
   const showClearButton = showClear && !isEmpty && !disabled;
 
@@ -336,15 +335,19 @@ export function DatePicker<T extends DatePickerMode, F extends DatePickerReturnF
                 selected={showApplyButton ? (draftDate ?? single) : single}
                 onSelect={selectSingle}
                 defaultMonth={month}
-                disabled={disabledDays}
+                min={min}
+                max={max}
+                disabled={disabled}
               />
             ) : (
               <Calendar
                 mode="range"
-                selected={draftRange ? { from: draftRange.from, to: draftRange.to } : undefined}
-                onSelect={(_, day) => selectRangeDay(day)}
+                selected={draftRange}
+                onDayClick={selectRangeDay}
                 defaultMonth={month}
-                disabled={disabledDays}
+                min={min}
+                max={max}
+                disabled={disabled}
                 numberOfMonths={2}
               />
             )}

@@ -104,7 +104,7 @@ export default async function Home() {
                   <>
                     dentil is in the <A href="https://ui.shadcn.com/docs/directory">shadcn registry directory</A>, so
                     the CLI resolves <C>@dentil</C> names with no setup and adds any stock shadcn/ui components they
-                    need. Requires React 19 and Tailwind v4, with a Radix or Base UI style.
+                    need. Requires React 19 and Tailwind v4, with a Radix, Base UI or UI SDK style.
                   </>
                 }>
                 <InstallCommand title="By name" items={['@dentil/data-table']} />

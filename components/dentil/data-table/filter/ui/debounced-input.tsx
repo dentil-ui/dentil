@@ -15,7 +15,7 @@ export function DebouncedInput({
   value: string | number;
   onChange: (value: string | number) => void;
   debounceMs?: number;
-} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange'>) {
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'defaultValue'>) {
   const [value, setValue] = useState(initialValue);
 
   // Sync with initialValue when it changes
@@ -59,5 +59,5 @@ export function DebouncedInput({
     pendingRef.current = { value: newValue, timer: setTimeout(flush, debounceMs) };
   };
 
-  return <Input {...props} value={value} onChange={updateValueAndDebounce} />;
+  return <Input {...props} value={String(value)} onChange={updateValueAndDebounce} />;
 }

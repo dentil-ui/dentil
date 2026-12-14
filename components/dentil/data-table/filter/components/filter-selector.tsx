@@ -4,10 +4,10 @@ import React from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '../../../compat/command';
 import type { Column, ColumnDataType, DataTableFilterActions, FilterStrategy, FiltersState } from '../core/types';
 import { isAnyOf } from '../lib/array';
 import { getColumn } from '../lib/helpers';
@@ -69,11 +69,13 @@ function FilterSelectorInner<TData>({
       ) : (
         <Command
           loop
+          search={value}
+          onSearchChange={setValue}
           filter={(value, search, keywords) => {
             const extendValue = `${value} ${keywords?.join(' ')}`;
             return extendValue.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
           }}>
-          <CommandInput value={value} onValueChange={setValue} ref={inputRef} placeholder={t('search', locale)} />
+          <CommandInput ref={inputRef} placeholder={t('search', locale)} />
           <CommandEmpty>{t('noresults', locale)}</CommandEmpty>
           <CommandList className="max-h-fit">
             <CommandGroup>
@@ -147,7 +149,8 @@ function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
     const observer = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === 'attributes') {
-          const isSelected = target.getAttribute('data-selected') === 'true';
+          // cmdk marks the highlighted item with data-selected="true", UI SDK with data-highlighted.
+          const isSelected = target.getAttribute('data-selected') === 'true' || target.hasAttribute('data-highlighted');
           if (isSelected) prefetch();
         }
       }
@@ -156,7 +159,7 @@ function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
     // Set up observer
     observer.observe(target, {
       attributes: true,
-      attributeFilter: ['data-selected'],
+      attributeFilter: ['data-selected', 'data-highlighted'],
     });
 
     // Cleanup on unmount
@@ -176,7 +179,7 @@ function FilterableColumn<TData, TType extends ColumnDataType, TVal>({
           {<column.icon strokeWidth={2.25} className="size-4" />}
           <span>{column.displayName}</span>
         </div>
-        <ArrowRightIcon className="size-4 opacity-0 group-aria-selected:opacity-100" />
+        <ArrowRightIcon className="size-4 opacity-0 group-aria-selected:opacity-100 group-data-highlighted:opacity-100" />
       </div>
     </CommandItem>
   );
@@ -231,7 +234,7 @@ function QuickSearchFiltersInner<TData>({ search, filters, columns, actions }: Q
                   <div className="group flex items-center gap-1.5">
                     <Checkbox
                       checked={checked}
-                      className="dark:border-ring mr-1 opacity-0 group-data-[selected=true]:opacity-100 data-checked:opacity-100 data-[state=checked]:opacity-100"
+                      className="dark:border-ring mr-1 opacity-0 group-data-highlighted:opacity-100 group-data-[selected=true]:opacity-100 data-checked:opacity-100 data-[state=checked]:opacity-100"
                     />
                     <div className="flex w-4 items-center justify-center">
                       {v.icon && (isValidElement(v.icon) ? v.icon : <v.icon className="text-primary size-4" />)}

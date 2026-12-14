@@ -1,13 +1,22 @@
-// Generates registry.json from the files under components/ so the file lists can't drift.
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// Generates registry.json from the files under components/ so the file lists can't drift, and registry.ui-sdk.json,
+// the same items for UI SDK projects. See `uiSdkRegistry` below.
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+import { transformAsChild } from '@shadcn/registry/internal/transformers/transform-aschild';
+import * as prettier from 'prettier';
 
 const root = 'components/dentil/data-table';
+
+// `*.ui-sdk.tsx` files are UI SDK twins of the file beside them. They only ship in the UI SDK registry.
+const isTwin = (path) => path.endsWith('.ui-sdk.tsx');
+const twinOf = (path) => path.replace(/\.tsx$/, '.ui-sdk.tsx');
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
+    if (statSync(path).isDirectory()) return walk(path);
+    return isTwin(path) ? [] : [path];
   });
 }
 
@@ -29,6 +38,7 @@ const core = [
   'actions-button.tsx',
   'date-cell.tsx',
   'context-menu.tsx',
+  'row-menu-content.tsx',
   'selection-action-bar.tsx',
   'data-table.tsx',
   'router.tsx',
@@ -70,13 +80,13 @@ const registry = {
       title: 'Data Table Filter',
       description:
         'Linear-style filter bar (text, option, multi-option, number, date and async options) that reads and writes the data table query.',
-      dependencies: ['date-fns', 'react-day-picker', 'lucide-react'],
+      dependencies: ['date-fns', 'lucide-react'],
       registryDependencies: [
         '@dentil/data-table',
+        '@dentil/compat-calendar',
+        '@dentil/compat-command',
         'button',
-        'calendar',
         'checkbox',
-        'command',
         'input',
         'popover',
         'separator',
@@ -120,7 +130,7 @@ const registry = {
       description:
         'Single-date and range picker with range presets, date shortcuts, billing cycles, min and max dates, an Apply step, and Date or unix timestamp values.',
       dependencies: ['date-fns', 'lucide-react'],
-      registryDependencies: ['button', 'calendar', 'input', 'popover'],
+      registryDependencies: ['@dentil/compat-calendar', 'button', 'input', 'popover'],
       files: folder('date-picker'),
     },
     {
@@ -173,7 +183,7 @@ const registry = {
       title: 'Select Search',
       description: 'Searchable single-select combobox built on Popover and Command.',
       dependencies: ['lucide-react'],
-      registryDependencies: ['button', 'command', 'popover'],
+      registryDependencies: ['@dentil/compat-command', 'button', 'popover'],
       files: folder('select-search'),
     },
     {
@@ -183,7 +193,7 @@ const registry = {
       description:
         'Searchable single-select combobox that loads options from an async fetcher, with debounced search, preloading and custom option rendering.',
       dependencies: ['lucide-react'],
-      registryDependencies: ['button', 'command', 'popover'],
+      registryDependencies: ['@dentil/compat-command', 'button', 'popover'],
       files: folder('async-select'),
     },
     {
@@ -298,8 +308,63 @@ const registry = {
       registryDependencies: ['hover-card', '@dentil/date'],
       files: folder('json-viewer'),
     },
+    {
+      name: 'compat-command',
+      type: 'registry:component',
+      title: 'Command (compat)',
+      description:
+        "The command menu other dentil items use: one API over cmdk in Radix and Base UI projects and UI SDK's command menu in UI SDK projects.",
+      registryDependencies: ['command'],
+      files: [file('components/dentil/compat/command.tsx')],
+    },
+    {
+      name: 'compat-calendar',
+      type: 'registry:component',
+      title: 'Calendar (compat)',
+      description:
+        "The calendar other dentil items use: one Date-based API over react-day-picker in Radix and Base UI projects and UI SDK's calendar in UI SDK projects.",
+      dependencies: ['date-fns'],
+      registryDependencies: ['calendar'],
+      files: [file('components/dentil/compat/calendar.tsx')],
+    },
   ],
 };
 
 writeFileSync('registry.json', JSON.stringify(registry, null, 2) + '\n');
 console.log(`registry.json: ${registry.items.map((i) => `${i.name} (${i.files.length} files)`).join(', ')}`);
+
+// UI SDK projects (shadcn styles `ui-sdk-*`) get their own copy of every item, built to public/r/ui-sdk. It differs in
+// two ways:
+// - A file with a `.ui-sdk.tsx` twin ships the twin, written to the same target.
+// - `asChild` is rewritten to the `render` prop UI SDK parts take. The shadcn CLI does this when it installs an item
+//   into a Base UI project but not yet a UI SDK one, so this runs the CLI's own transform as if for Base UI.
+// The rewritten files are staged in .registry/ui-sdk, which `shadcn build registry.ui-sdk.json` reads.
+const staging = '.registry/ui-sdk';
+const prettierConfig = await prettier.resolveConfig('components/dentil/compat/command.tsx');
+
+async function stage(path) {
+  const source = existsSync(twinOf(path)) ? twinOf(path) : path;
+  let code = readFileSync(source, 'utf8');
+  if (path.endsWith('.tsx')) {
+    code = await transformAsChild(code, { filename: path, raw: code, config: { style: 'base-nova' } });
+    code = await prettier.format(code, { ...prettierConfig, filepath: path });
+  }
+  const staged = join(staging, path);
+  mkdirSync(dirname(staged), { recursive: true });
+  writeFileSync(staged, code);
+  return staged;
+}
+
+rmSync(staging, { recursive: true, force: true });
+const uiSdkRegistry = {
+  ...registry,
+  items: await Promise.all(
+    registry.items.map(async (item) => ({
+      ...item,
+      files: await Promise.all(item.files.map(async (f) => ({ ...f, path: await stage(f.path), target: f.path }))),
+    }))
+  ),
+};
+
+writeFileSync('registry.ui-sdk.json', JSON.stringify(uiSdkRegistry, null, 2) + '\n');
+console.log(`registry.ui-sdk.json: staged in ${staging}`);

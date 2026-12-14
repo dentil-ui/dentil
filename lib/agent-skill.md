@@ -40,7 +40,7 @@ Install only what the user needs. If it's unclear which items they want, ask.
 ## 1. Check the project
 
 - `components.json` must exist. If it doesn't, run `shadcn@latest init` first, and ask the user before choosing a style or base colour.
-- dentil requires React 19 and Tailwind CSS v4. Any shadcn style works, Radix (`new-york`, `radix-*`) or Base UI (`base-*`). If the project uses React 18 or Tailwind v3, stop and tell the user rather than upgrading anything.
+- dentil requires React 19 and Tailwind CSS v4. Any shadcn style works, Radix (`new-york`, `radix-*`), Base UI (`base-*`) or UI SDK (`ui-sdk-*`). If the project uses React 18 or Tailwind v3, stop and tell the user rather than upgrading anything.
 - Use the project's package manager, which you can tell from its lockfile: `pnpm dlx`, `npx`, `yarn dlx` or `bunx --bun`. The examples below use `npx`.
 - Imports below use the `@/components` alias. Match whatever `aliases` in `components.json` says.
 
@@ -52,12 +52,12 @@ dentil is in the shadcn registry directory, so the CLI resolves `@dentil` names 
 npx shadcn@latest add @dentil/modals @dentil/sheets @dentil/data-table
 ```
 
-If the CLI says it can't find the `@dentil` registry, merge this into `components.json`, keeping any existing keys and registries, and run the command again:
+If the CLI says it can't find the `@dentil` registry, or `style` in `components.json` starts with `ui-sdk-`, merge this into `components.json`, keeping any existing keys and registries, and run the command again. The CLI fills in `{style}`, and UI SDK projects need it to get the UI SDK build:
 
 ```json
 {
   "registries": {
-    "@dentil": "{{SITE_URL}}/r/{name}.json"
+    "@dentil": "{{SITE_URL}}/r/{style}/{name}.json"
   }
 }
 ```

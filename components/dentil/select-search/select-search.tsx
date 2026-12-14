@@ -4,6 +4,9 @@ import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+
 import {
   Command,
   CommandEmpty,
@@ -12,9 +15,8 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from '@/components/ui/command';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { cn } from '@/lib/utils';
+  type CommandFilter,
+} from '../compat/command';
 
 /** A Lucide-style icon component, or any node such as a flag or a currency symbol. */
 export type SelectSearchIcon = React.ReactNode | React.ComponentType<{ className?: string }>;
@@ -32,10 +34,10 @@ export interface SelectSearchOption {
   labelClassName?: string;
 }
 
-export type SelectSearchFilter = (value: string, search: string, keywords?: string[]) => number;
+export type SelectSearchFilter = CommandFilter;
 
 export interface SelectSearchProps extends Omit<
-  React.ComponentProps<'button'>,
+  React.ComponentProps<typeof Button>,
   'value' | 'onChange' | 'children' | 'type'
 > {
   options: SelectSearchOption[];
@@ -123,8 +125,8 @@ export function SelectSearch({
       key={option.value}
       value={option.value}
       keywords={[option.label, ...(option.description ? [option.description] : []), ...(option.keywords ?? [])]}
-      onSelect={(current) => {
-        onChange(current === value ? '' : current);
+      onSelect={() => {
+        onChange(option.value === value ? '' : option.value);
         setOpen(false);
       }}>
       {option.icon != null && <OptionIcon icon={option.icon} />}

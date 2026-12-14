@@ -11,6 +11,32 @@ export interface ChangelogEntry {
 /** Newest first. Rendered at /docs/changelog and linked from /llms.txt. */
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-08',
+    title: 'UI SDK support',
+    items: [
+      '@dentil/compat-command',
+      '@dentil/compat-calendar',
+      '@dentil/data-table',
+      '@dentil/data-table-filter',
+      '@dentil/date-picker',
+      '@dentil/select-search',
+      '@dentil/async-select',
+      '@dentil/phone-input',
+      '@dentil/sheets',
+    ],
+    changes: [
+      'Every item installs and builds in projects with a UI SDK style (`ui-sdk-*`). Point `@dentil` in `components.json` at `https://dentil.dev/r/{style}/{name}.json` to get the UI SDK build. Radix and Base UI projects get the same files as before from either URL.',
+      "`@dentil/compat-command` and `@dentil/compat-calendar`: the command menu and calendar the other items use, with one API over cmdk and react-day-picker in Radix and Base UI projects and over UI SDK's own components in UI SDK projects. Items that need them install them.",
+      '`@dentil/date-picker`, `@dentil/select-search`, `@dentil/async-select` and `@dentil/data-table-filter` use the compat command menu and calendar instead of `@/components/ui/command` and `@/components/ui/calendar` directly. They work the same.',
+      "`@dentil/data-table-filter`: the date filter's calendar picks a range the way the date picker does. A press starts a new range unless one has a start and no end. It no longer sits inside a command list, and `react-day-picker` is no longer a direct dependency.",
+      '`@dentil/data-table-filter`: highlighted items show their checkbox and arrow when the command menu marks the highlight with `data-highlighted`, as UI SDK does, as well as `data-selected`.',
+      '`@dentil/select-search` and `@dentil/async-select`: extra props are typed from your `Button` rather than a plain `button`.',
+      "`@dentil/phone-input` and the filter bar's text and number inputs pass `Input` a string value and no `defaultValue`, as UI SDK's `Input` requires.",
+      '`@dentil/sheets`: a sheet ignores interactions inside an overlay stacked on it, but no longer mistakes its own content for one, so Escape closes it in UI SDK projects. A refused close calls `cancel()` where the sheet passes one.',
+      '`@dentil/data-table`: a row context menu renders into the body in UI SDK projects, where popups otherwise stay in place and would put a `div` inside `tbody`.',
+    ],
+  },
+  {
     date: '2026-11-30',
     title: 'Sheet minimize animation',
     items: ['@dentil/sheets'],

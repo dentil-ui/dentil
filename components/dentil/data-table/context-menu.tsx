@@ -5,7 +5,6 @@ import * as React from 'react';
 
 import {
   ContextMenu,
-  ContextMenuContent,
   ContextMenuGroup,
   ContextMenuItem,
   ContextMenuLabel,
@@ -16,6 +15,8 @@ import {
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
+
+import { RowMenuContent } from './row-menu-content';
 
 export interface ItemAction<T> {
   id: string;
@@ -155,7 +156,7 @@ export function TableContextMenu<T>({
       ) : (
         <ContextMenuTrigger className={className}>{children}</ContextMenuTrigger>
       )}
-      <ContextMenuContent className="max-w-56">{actions.map((action) => renderAction(action, row))}</ContextMenuContent>
+      <RowMenuContent className="max-w-56">{actions.map((action) => renderAction(action, row))}</RowMenuContent>
     </ContextMenu>
   );
 }

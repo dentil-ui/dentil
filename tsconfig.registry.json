@@ -56,6 +56,8 @@
     "components/dentil/link/**/*.ts",
     "components/dentil/link/**/*.tsx",
     "components/dentil/json-viewer/**/*.ts",
-    "components/dentil/json-viewer/**/*.tsx"
-  ]
+    "components/dentil/json-viewer/**/*.tsx",
+    "components/dentil/compat/**/*.tsx"
+  ],
+  "exclude": ["**/*.ui-sdk.tsx"]
 }
